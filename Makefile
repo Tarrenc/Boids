@@ -1,5 +1,6 @@
 # Compiler
 CXX = g++
+CXXFLAGS = -O2
 
 # Source files
 SRC = main.cpp \
@@ -21,6 +22,6 @@ STATIC = -static-libgcc -static-libstdc++ -Wl,-Bstatic,--whole-archive -lwinpthr
 # Output executable
 OUTPUT = Test
 
-# Targe
+# Target
 all:
-	$(CXX) $(SRC) $(INC_DIR) $(LIB_DIR) $(LIBS) $(STATIC) -o $(OUTPUT)
+	$(CXX) $(CXXFLAGS) $(SRC) $(INC_DIR) $(LIB_DIR) $(LIBS) $(STATIC) -o $(OUTPUT)
