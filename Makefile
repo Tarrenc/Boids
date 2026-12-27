@@ -15,9 +15,12 @@ INC_DIR = -I src/include
 LIB_DIR = -L src/lib
 LIBS = -lmingw32 -lSDL2main -lSDL2
 
+# Build the MinGW runtime into the program, so it cannot pick up a mismatched DLL from PATH
+STATIC = -static-libgcc -static-libstdc++ -Wl,-Bstatic,--whole-archive -lwinpthread -Wl,--no-whole-archive,-Bdynamic
+
 # Output executable
 OUTPUT = Test
 
 # Targe
 all:
-	$(CXX) $(SRC) $(INC_DIR) $(LIB_DIR) $(LIBS) -o $(OUTPUT)
+	$(CXX) $(SRC) $(INC_DIR) $(LIB_DIR) $(LIBS) $(STATIC) -o $(OUTPUT)
