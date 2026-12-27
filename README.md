@@ -4,11 +4,11 @@ C++ implementation of the Boids flocking algorithm, drawn with SDL2.
 
 ![Boids flocking, with one boid's view highlighted in red](docs/screenshot.png)
 
-Each boid steers by three rules, based on the flockmates it can see:
+Each boid steers by three rules:
 
-- **Alignment:** head the same way as its neighbours
-- **Cohesion:** move towards the middle of the group
-- **Separation:** avoid crowding
+- **Alignment:** head the same way as the boids it can see
+- **Cohesion:** move towards the middle of the boids it can see
+- **Separation:** keep away from any boid that is too close, even behind it
 
 The red boid shows what one boid can see: the outline is its 120° field of view, and the lines go to the neighbours it can see.
 
@@ -33,4 +33,5 @@ Change these and rebuild:
 | `STEPS_PER_SECOND` | `src/include/screen/screen.cpp` | Simulation speed |
 | `PERCEPTION_RADIUS` | `src/include/boids/boid_item.h` | How far a boid can see, in pixels |
 | `FOV_DEGREES` | `src/include/boids/boid_item.h` | How wide a boid can see (360 is all around) |
+| `AVOID_RADIUS` | `src/include/boids/boid_item.h` | How close is too close, in pixels |
 | `maxSpeed`, `maxForce` | `src/include/boids/boid_item.h` | Top speed and how sharply boids turn |

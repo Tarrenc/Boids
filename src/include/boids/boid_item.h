@@ -23,6 +23,9 @@ const float PERCEPTION_RADIUS = 100.0f;
 // How wide a boid can see, centred on the way it is heading. 360 sees all around.
 const float FOV_DEGREES = 120.0f;
 
+// Boids keep away from anyone this close, even behind them, so the flock doesn't bunch up
+const float AVOID_RADIUS = 50.0f;
+
 class boid
 {
     public:
@@ -38,6 +41,7 @@ class boid
         void DrawRotatedTriangle(SDL_Renderer* renderer, float x, float y, float rotation);
         void update();
         std::vector<boid> get_nearby_boids(std::vector<boid> *flock, float radius);
+        std::vector<boid> get_close_boids(std::vector<boid> *flock, float radius);
         pVector align(std::vector<boid> *flock);
         pVector cohesion(std::vector<boid> *flock);
         pVector seperation(std::vector<boid> *flock);

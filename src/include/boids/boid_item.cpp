@@ -89,6 +89,22 @@ std::vector<boid> boid::get_nearby_boids(std::vector<boid> *flock, float radius)
     return nearby_boids;
 }
 
+// Every boid within the radius, whether or not it is in the field of view
+std::vector<boid> boid::get_close_boids(std::vector<boid> *flock, float radius)
+{
+    std::vector<boid> close_boids;
+
+    for (auto& boid : *flock)
+    {
+        if (&boid != this && this->distance(boid) < radius)
+        {
+            close_boids.push_back(boid);
+        }
+    }
+
+    return close_boids;
+}
+
 pVector boid::align(std::vector<boid> *flock)
 {
     pVector average = pVector(0,0);
