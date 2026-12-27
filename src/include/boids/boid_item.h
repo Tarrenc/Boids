@@ -45,11 +45,11 @@ class boid
         void draw_view(SDL_Renderer* renderer, float radius);
         void DrawRotatedTriangle(SDL_Renderer* renderer, float x, float y, float rotation);
         void update();
-        std::vector<boid> get_nearby_boids(std::vector<boid> *flock, float radius);
-        std::vector<boid> get_close_boids(std::vector<boid> *flock, float radius);
-        pVector align(std::vector<boid> *flock);
-        pVector cohesion(std::vector<boid> *flock);
-        pVector seperation(std::vector<boid> *flock);
+        std::vector<boid*> get_nearby_boids(std::vector<boid*> *flock, float radius);
+        std::vector<boid*> get_close_boids(std::vector<boid*> *flock, float radius);
+        pVector align(std::vector<boid*> *flock);
+        pVector cohesion(std::vector<boid*> *flock);
+        pVector seperation(std::vector<boid*> *flock);
         pVector offset_to(const boid& other);
         float distance(const boid& other);
         bool can_see(const boid& other, float radius);

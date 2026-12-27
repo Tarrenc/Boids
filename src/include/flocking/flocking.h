@@ -5,6 +5,7 @@
 #include "../boids/boid_item.h"
 #include "../screen/screen.h"
 #include "../pVector/pVector.h"
+#include "../quadtree/quadtree.h"
 #include <vector>
 
 class flock
@@ -13,6 +14,7 @@ class flock
     public:
 
         std::vector<boid> birds;
+        bool show_quadtree = false;
 
         flock(int n_boids);
         void update_flock();
@@ -20,6 +22,7 @@ class flock
         ~flock();
 
     private:
+        quadtree tree;
         float generate_random_number(float min, float max);
 
 };

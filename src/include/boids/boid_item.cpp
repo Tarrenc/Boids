@@ -74,15 +74,15 @@ bool boid::can_see(const boid& other, float radius)
 }
 
 
-std::vector<boid> boid::get_nearby_boids(std::vector<boid> *flock, float radius)
+std::vector<boid*> boid::get_nearby_boids(std::vector<boid*> *flock, float radius)
 {
-    std::vector<boid> nearby_boids;
+    std::vector<boid*> nearby_boids;
 
-    for (auto& boid : *flock)
+    for (auto* other : *flock)
     {
-        if (&boid != this && this->can_see(boid, radius))
+        if (other != this && this->can_see(*other, radius))
         {
-            nearby_boids.push_back(boid);
+            nearby_boids.push_back(other);
         }
     }
 
@@ -90,15 +90,15 @@ std::vector<boid> boid::get_nearby_boids(std::vector<boid> *flock, float radius)
 }
 
 // Every boid within the radius, whether or not it is in the field of view
-std::vector<boid> boid::get_close_boids(std::vector<boid> *flock, float radius)
+std::vector<boid*> boid::get_close_boids(std::vector<boid*> *flock, float radius)
 {
-    std::vector<boid> close_boids;
+    std::vector<boid*> close_boids;
 
-    for (auto& boid : *flock)
+    for (auto* other : *flock)
     {
-        if (&boid != this && this->distance(boid) < radius)
+        if (other != this && this->distance(*other) < radius)
         {
-            close_boids.push_back(boid);
+            close_boids.push_back(other);
         }
     }
 
@@ -109,7 +109,7 @@ std::vector<boid> boid::get_close_boids(std::vector<boid> *flock, float radius)
 // Always pushing at full strength makes boids overshoot and jitter.
 
 // Match the average velocity of the flockmates
-pVector boid::align(std::vector<boid> *flock)
+pVector boid::align(std::vector<boid*> *flock)
 {
     if (flock->empty())
     {
@@ -117,9 +117,9 @@ pVector boid::align(std::vector<boid> *flock)
     }
 
     pVector average = pVector(0,0);
-    for (auto& boid : *flock)
+    for (auto* other : *flock)
     {
-        average = average + boid.velocity;
+        average = average + other->velocity;
     }
     average = average / flock->size();
 
@@ -128,7 +128,7 @@ pVector boid::align(std::vector<boid> *flock)
 }
 
 // Head for the middle of the flockmates, harder the further away it is
-pVector boid::cohesion(std::vector<boid> *flock)
+pVector boid::cohesion(std::vector<boid*> *flock)
 {
     if (flock->empty())
     {
@@ -136,9 +136,9 @@ pVector boid::cohesion(std::vector<boid> *flock)
     }
 
     pVector average = pVector(0,0);
-    for (auto& boid : *flock)
+    for (auto* other : *flock)
     {
-        average = average + this->offset_to(boid);
+        average = average + this->offset_to(*other);
     }
     average = average / flock->size();
 
@@ -147,13 +147,13 @@ pVector boid::cohesion(std::vector<boid> *flock)
 }
 
 // Move away from each close boid, harder the closer it is, fading to nothing at AVOID_RADIUS
-pVector boid::seperation(std::vector<boid> *flock)
+pVector boid::seperation(std::vector<boid*> *flock)
 {
     pVector steer = pVector(0,0);
 
-    for (auto& boid : *flock)
+    for (auto* other : *flock)
     {
-        pVector away = boid.offset_to(*this);
+        pVector away = other->offset_to(*this);
         float distance = away.magnitude();
         if (distance > 0 && distance < AVOID_RADIUS)
         {

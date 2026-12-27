@@ -36,11 +36,16 @@ float flock::generate_random_number(float min, float max)
 // Move the simulation forward one step
 void flock::update_flock()
 {
+    this->tree.build(this->birds);
+    float search_radius = std::fmax(PERCEPTION_RADIUS, AVOID_RADIUS);
+    std::vector<boid*> candidates;
+
     // Work out all the steering first, so every boid reacts to the same moment in time
     for (auto& current_boid : this->birds)
     {
-        std::vector<boid> local_flockmates = current_boid.get_nearby_boids(&(this->birds), PERCEPTION_RADIUS);
-        std::vector<boid> close_boids = current_boid.get_close_boids(&(this->birds), AVOID_RADIUS);
+        this->tree.query(current_boid.position, search_radius, candidates);
+        std::vector<boid*> local_flockmates = current_boid.get_nearby_boids(&candidates, PERCEPTION_RADIUS);
+        std::vector<boid*> close_boids = current_boid.get_close_boids(&candidates, AVOID_RADIUS);
         pVector alignment = current_boid.align(&local_flockmates);
         pVector cohesion = current_boid.cohesion(&local_flockmates);
         pVector seperation = current_boid.seperation(&close_boids);
@@ -56,14 +61,23 @@ void flock::update_flock()
 
 void flock::draw_flock(SDL_Renderer* renderer)
 {
+    // The boids have moved since the last build
+    this->tree.build(this->birds);
+    if (this->show_quadtree)
+    {
+        this->tree.draw(renderer);
+    }
+
     SDL_SetRenderDrawColor(renderer, 0, 255, 255, 255);
     for (auto& current_boid : this->birds)
     {
         if (current_boid.subject)
         {
-            for (auto& flockmate : current_boid.get_nearby_boids(&(this->birds), PERCEPTION_RADIUS))
+            std::vector<boid*> candidates;
+            this->tree.query(current_boid.position, PERCEPTION_RADIUS, candidates);
+            for (auto* flockmate : current_boid.get_nearby_boids(&candidates, PERCEPTION_RADIUS))
             {
-                current_boid.draw_line(renderer, flockmate);
+                current_boid.draw_line(renderer, *flockmate);
             }
         }
         float angle = current_boid.CalculateVectorAngle();

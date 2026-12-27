@@ -71,6 +71,11 @@ void createSDLWindow()
             {
                 quit = true;
             }
+            // Q shows or hides the quadtree
+            else if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_q && !e.key.repeat)
+            {
+                flock.show_quadtree = !flock.show_quadtree;
+            }
         }
 
         // Run as many fixed-size steps as real time has passed, whatever the frame rate
