@@ -6,6 +6,7 @@ CXXFLAGS = -O2
 SRC = main.cpp \
       src/include/boids/boid_item.cpp \
       src/include/pVector/pVector.cpp \
+      src/include/quadtree/quadtree.cpp \
       src/include/screen/screen.cpp \
       src/include/flocking/flocking.cpp
 

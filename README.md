@@ -12,6 +12,8 @@ Each boid steers by three rules:
 
 The red boid shows what one boid can see: the outline is its 120° field of view, and the lines go to the neighbours it can see.
 
+Neighbours are found with a quadtree, which splits crowded areas into smaller squares so each boid only checks others nearby. Press **Q** while it runs to show or hide the squares.
+
 ## Build and run (Windows)
 
 You need [MinGW-w64](https://www.mingw-w64.org/) (64-bit) with `g++` and `mingw32-make` on your PATH. SDL2 is included in this repo.
