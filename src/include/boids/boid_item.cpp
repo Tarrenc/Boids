@@ -7,39 +7,51 @@ void boid::update()
     this->acceleration = pVector(0,0);
     this->velocity.limit(maxSpeed);
 
-    if (this->position.x > 1250)
+    if (this->position.x > WORLD_WIDTH)
     {
-        this->position.x = 0;
+        this->position.x -= WORLD_WIDTH;
         //this->position.y = 750 - this->position.y;
     }
     else if (this->position.x < 0)
     {
-        this->position.x = 1250;
+        this->position.x += WORLD_WIDTH;
         //this->position.y = 750 - this->position.y;
     }
 
-    if (this->position.y > 750)
+    if (this->position.y > WORLD_HEIGHT)
     {
-        this->position.y = 0;
+        this->position.y -= WORLD_HEIGHT;
         //this->position.x = 750 - this->position.x;
     }
     else if (this->position.y < 0)
     {
-        this->position.y = 750;
+        this->position.y += WORLD_HEIGHT;
         //this->position.x = 750 - this->position.x;
     }
 }
 
-float boid::distance(boid other)
+// Shortest vector from this boid to another, going across the screen edges if that is closer
+pVector boid::offset_to(const boid& other)
 {
-    float dx = this->position.x - other.position.x;
-    float dy = this->position.y - other.position.y;
+    float dx = other.position.x - this->position.x;
+    float dy = other.position.y - this->position.y;
 
-    return std::sqrt((dx * dx) + (dy * dy));
+    if (dx > WORLD_WIDTH / 2) dx -= WORLD_WIDTH;
+    else if (dx < -WORLD_WIDTH / 2) dx += WORLD_WIDTH;
+
+    if (dy > WORLD_HEIGHT / 2) dy -= WORLD_HEIGHT;
+    else if (dy < -WORLD_HEIGHT / 2) dy += WORLD_HEIGHT;
+
+    return pVector(dx, dy);
+}
+
+float boid::distance(const boid& other)
+{
+    return this->offset_to(other).magnitude();
 }
 
 
-std::vector<boid> boid::get_nearby_boids(SDL_Renderer* renderer, std::vector<boid> *flock, float radius)
+std::vector<boid> boid::get_nearby_boids(std::vector<boid> *flock, float radius)
 {
     std::vector<boid> nearby_boids;
 
@@ -50,10 +62,6 @@ std::vector<boid> boid::get_nearby_boids(SDL_Renderer* renderer, std::vector<boi
         if (&boid != this && distance < radius)
         {
             nearby_boids.push_back(boid);
-            if (this->subject)
-            {
-                this->draw_line(renderer, boid);
-            }
         }
     }
 
@@ -86,13 +94,12 @@ pVector boid::cohesion(std::vector<boid> *flock)
 
     for (auto& boid : *flock)
     {
-        average = average + boid.position;
+        average = average + this->offset_to(boid);
     }
 
     if (flock->size() > 0)
     {
         average = average /  (flock->size());
-        average = average - this->position;
         average.setMagnitude(this->maxSpeed);
         average = average - this->velocity;
         average.limit(this->maxForce);
@@ -110,7 +117,7 @@ pVector boid::seperation(std::vector<boid> *flock)
     for (auto& boid : *flock)
     {
         distance = this->distance(boid);
-        diff = this->position - boid.position;
+        diff = boid.offset_to(*this);
         if (distance != 0)
         {
             diff = diff / (distance * distance);
@@ -159,7 +166,7 @@ void boid::DrawRotatedTriangle(SDL_Renderer* renderer, float x, float y, float r
     if (this->subject)
     {
         SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-        this->drawCircle(renderer, this->position.x, this->position.y, 150);
+        this->drawCircle(renderer, this->position.x, this->position.y, PERCEPTION_RADIUS);
     }
     SDL_RenderDrawLineF(renderer, vertices[0].x, vertices[0].y, vertices[1].x, vertices[1].y);
     SDL_RenderDrawLineF(renderer, vertices[1].x, vertices[1].y, vertices[2].x, vertices[2].y);
@@ -215,13 +222,14 @@ void boid::drawCircle(SDL_Renderer* renderer, float centerX, float centerY, floa
     }
 }
 
-void boid::draw_line(SDL_Renderer* renderer, boid other) 
+void boid::draw_line(SDL_Renderer* renderer, const boid& other) 
 {
     // Set the drawing color (e.g., white)
     SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
 
-    // Draw the line
-    SDL_RenderDrawLine(renderer, this->position.x, this->position.y, other.position.x, other.position.y);
+    // Draw the line, running off the screen edge if the other boid is across it
+    pVector offset = this->offset_to(other);
+    SDL_RenderDrawLine(renderer, this->position.x, this->position.y, this->position.x + offset.x, this->position.y + offset.y);
 
     // Present the renderer (update the screen)
     //SDL_RenderPresent(renderer);

@@ -13,6 +13,13 @@
 
 #define PI 3.14159265
 
+// Size of the world in pixels. Boids wrap around at the edges.
+const float WORLD_WIDTH = 1250.0f;
+const float WORLD_HEIGHT = 750.0f;
+
+// How far a boid can see its flockmates
+const float PERCEPTION_RADIUS = 100.0f;
+
 class boid
 {
     public:
@@ -27,13 +34,14 @@ class boid
         void drawCircle(SDL_Renderer* renderer, float centerX, float centerY, float radius);
         void DrawRotatedTriangle(SDL_Renderer* renderer, float x, float y, float rotation);
         void update();
-        std::vector<boid> get_nearby_boids(SDL_Renderer* renderer, std::vector<boid> *flock, float radius);
+        std::vector<boid> get_nearby_boids(std::vector<boid> *flock, float radius);
         pVector align(std::vector<boid> *flock);
         pVector cohesion(std::vector<boid> *flock);
         pVector seperation(std::vector<boid> *flock);
-        float distance(boid other);
+        pVector offset_to(const boid& other);
+        float distance(const boid& other);
         float CalculateVectorAngle();
-        void draw_line(SDL_Renderer* renderer, boid other); 
+        void draw_line(SDL_Renderer* renderer, const boid& other); 
 
     private:
 };
