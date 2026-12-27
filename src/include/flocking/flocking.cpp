@@ -4,9 +4,15 @@ flock::flock(int n_boids)
 {
    for (int i = 0; i < n_boids; ++i)
     {
-        this->birds.push_back(boid(generate_random_number(0,1250),generate_random_number(0,750),
+        this->birds.push_back(boid(generate_random_number(0,WORLD_WIDTH),generate_random_number(0,WORLD_HEIGHT),
                            generate_random_number(-1,1),generate_random_number(-1,1),
                            generate_random_number(-0.1,0.1),generate_random_number(-0.1,0.1)));
+    }
+
+    // Highlight one boid and what it can see
+    if (!this->birds.empty())
+    {
+        this->birds[0].subject = true;
     }
 }
 
@@ -27,19 +33,38 @@ float flock::generate_random_number(float min, float max)
     return distrib(gen);
 }
 
-void flock::update_flock(SDL_Renderer* renderer)
+// Move the simulation forward one step
+void flock::update_flock()
 {
-    SDL_SetRenderDrawColor(renderer, 0, 255, 255, 255);
-    this->birds[0].subject = true;
+    // Work out all the steering first, so every boid reacts to the same moment in time
     for (auto& current_boid : this->birds)
-    { 
-        std::vector<boid> local_flockmates = current_boid.get_nearby_boids(renderer, &(this->birds), 100);
+    {
+        std::vector<boid> local_flockmates = current_boid.get_nearby_boids(&(this->birds), PERCEPTION_RADIUS);
         pVector alignment = current_boid.align(&local_flockmates);
         pVector cohesion = current_boid.cohesion(&local_flockmates);
         pVector seperation = current_boid.seperation(&local_flockmates);
         current_boid.acceleration = seperation + alignment + cohesion;
-        
+    }
+
+    // Then move everyone
+    for (auto& current_boid : this->birds)
+    {
         current_boid.update();
+    }
+}
+
+void flock::draw_flock(SDL_Renderer* renderer)
+{
+    SDL_SetRenderDrawColor(renderer, 0, 255, 255, 255);
+    for (auto& current_boid : this->birds)
+    {
+        if (current_boid.subject)
+        {
+            for (auto& flockmate : current_boid.get_nearby_boids(&(this->birds), PERCEPTION_RADIUS))
+            {
+                current_boid.draw_line(renderer, flockmate);
+            }
+        }
         float angle = current_boid.CalculateVectorAngle();
         current_boid.DrawRotatedTriangle(renderer, current_boid.position.x, current_boid.position.y, angle);
     }

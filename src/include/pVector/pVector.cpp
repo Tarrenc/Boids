@@ -26,7 +26,7 @@ pVector pVector::operator*(const pVector first)
 
 bool pVector::operator!=(const pVector& other)
 {
-    return *this != other;
+    return this->x != other.x || this->y != other.y;
 }
 
 pVector pVector::operator/(const float divisor)
@@ -36,7 +36,7 @@ pVector pVector::operator/(const float divisor)
 
 float pVector::magnitude()
 {
-    return (std::pow(((this->x * this->x) + (this->y * this->y)),0.5));
+    return std::sqrt((this->x * this->x) + (this->y * this->y));
 }
 
 void pVector::normalise()

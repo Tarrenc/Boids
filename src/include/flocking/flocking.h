@@ -15,7 +15,8 @@ class flock
         std::vector<boid> birds;
 
         flock(int n_boids);
-        void update_flock(SDL_Renderer* renderer);
+        void update_flock();
+        void draw_flock(SDL_Renderer* renderer);
         ~flock();
 
     private:
