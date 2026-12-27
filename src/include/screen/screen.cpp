@@ -1,8 +1,6 @@
 #include "screen.h"
-#include <vector>
 
-std::vector<boid> boids;
-int numBoids = 200;
+const int NUM_BOIDS = 100;
 
 // Simulation speed. Raise or lower this to make the boids faster or slower.
 const double STEPS_PER_SECOND = 500.0;
@@ -17,17 +15,6 @@ const double MAX_UPDATE_SECONDS = 1.0 / 20.0;
 double secondsSince(Uint64 start)
 {
     return (double)(SDL_GetPerformanceCounter() - start) / SDL_GetPerformanceFrequency();
-}
-
-float getRandomNumber(float min, float max) 
-{
-    // Create a random device and use it to seed the random number generator
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    // Define the range for the distribution
-    std::uniform_real_distribution<> distr(min, max);
-    // Generate and return a random float within the specified range
-    return distr(gen);
 }
 
 void createSDLWindow() 
@@ -68,7 +55,7 @@ void createSDLWindow()
     // Event handler
     SDL_Event e;
 
-    flock flock(100);
+    flock flock(NUM_BOIDS);
 
     Uint64 lastFrame = SDL_GetPerformanceCounter();
     double unsimulated = 0;

@@ -1,2 +1,35 @@
 # Boids
-C++ implementation of the Boids flocking algorithm.
+
+C++ implementation of the Boids flocking algorithm, drawn with SDL2.
+
+![Boids flocking, with one boid's view highlighted in red](docs/screenshot.png)
+
+Each boid steers by three rules, based on the flockmates it can see:
+
+- **Alignment:** head the same way as its neighbours
+- **Cohesion:** move towards the middle of the group
+- **Separation:** avoid crowding
+
+The red boid shows what one boid can see: the circle is its view, and the lines go to its neighbours.
+
+## Build and run (Windows)
+
+You need [MinGW-w64](https://www.mingw-w64.org/) (64-bit) with `g++` and `mingw32-make` on your PATH. SDL2 is included in this repo.
+
+```
+mingw32-make
+.\Test.exe
+```
+
+Keep `SDL2.dll` in the same folder as `Test.exe`.
+
+## Settings
+
+Change these and rebuild:
+
+| Setting | File | What it does |
+|---|---|---|
+| `NUM_BOIDS` | `src/include/screen/screen.cpp` | Number of boids |
+| `STEPS_PER_SECOND` | `src/include/screen/screen.cpp` | Simulation speed |
+| `PERCEPTION_RADIUS` | `src/include/boids/boid_item.h` | How far a boid can see, in pixels |
+| `maxSpeed`, `maxForce` | `src/include/boids/boid_item.h` | Top speed and how sharply boids turn |
