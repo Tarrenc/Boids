@@ -40,9 +40,10 @@ void flock::update_flock()
     for (auto& current_boid : this->birds)
     {
         std::vector<boid> local_flockmates = current_boid.get_nearby_boids(&(this->birds), PERCEPTION_RADIUS);
+        std::vector<boid> close_boids = current_boid.get_close_boids(&(this->birds), AVOID_RADIUS);
         pVector alignment = current_boid.align(&local_flockmates);
         pVector cohesion = current_boid.cohesion(&local_flockmates);
-        pVector seperation = current_boid.seperation(&local_flockmates);
+        pVector seperation = current_boid.seperation(&close_boids);
         current_boid.acceleration = seperation + alignment + cohesion;
     }
 

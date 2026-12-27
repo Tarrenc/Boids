@@ -15,6 +15,7 @@ class pVector
         bool operator!=(const pVector& first);
         pVector operator*(const pVector first);
         pVector operator/(const float divisor);
+        pVector scaled(const float factor);
         float magnitude();
         void normalise();
         void setMagnitude(float mag);

@@ -34,6 +34,11 @@ pVector pVector::operator/(const float divisor)
     return pVector(this->x / divisor, this->y / divisor);
 }
 
+pVector pVector::scaled(const float factor)
+{
+    return pVector(this->x * factor, this->y * factor);
+}
+
 float pVector::magnitude()
 {
     return std::sqrt((this->x * this->x) + (this->y * this->y));
