@@ -26,13 +26,18 @@ const float FOV_DEGREES = 120.0f;
 // Boids keep away from anyone this close, even behind them, so the flock doesn't bunch up
 const float AVOID_RADIUS = 50.0f;
 
+// How strongly each rule steers
+const float ALIGN_STRENGTH = 1.0f;
+const float COHESION_STRENGTH = 0.5f;
+const float SEPARATION_STRENGTH = 2.0f;
+
 class boid
 {
     public:
         pVector position;
         pVector velocity;
         pVector acceleration;
-        float maxForce = 0.05;
+        float maxForce = 0.01;
         float maxSpeed = 0.5;
         bool subject = false;
 

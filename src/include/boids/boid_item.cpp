@@ -105,72 +105,65 @@ std::vector<boid> boid::get_close_boids(std::vector<boid> *flock, float radius)
     return close_boids;
 }
 
+// The three rules below push gently for small corrections and harder for big ones.
+// Always pushing at full strength makes boids overshoot and jitter.
+
+// Match the average velocity of the flockmates
 pVector boid::align(std::vector<boid> *flock)
 {
-    pVector average = pVector(0,0);
+    if (flock->empty())
+    {
+        return pVector(0,0);
+    }
 
+    pVector average = pVector(0,0);
     for (auto& boid : *flock)
     {
-       average = average + boid.velocity;
+        average = average + boid.velocity;
     }
+    average = average / flock->size();
 
-    //std::cout << total << std::endl;
-    if (flock->size() > 0)
-    {
-        average = average / (flock->size());
-        average.setMagnitude(this->maxSpeed);
-        average = average - this->velocity;
-        average.limit(this->maxForce);
-    }
-    return average;
+    pVector steer = (average - this->velocity) / this->maxSpeed;
+    return steer.scaled(this->maxForce * ALIGN_STRENGTH);
 }
 
+// Head for the middle of the flockmates, harder the further away it is
 pVector boid::cohesion(std::vector<boid> *flock)
 {
-    pVector average = pVector(0,0);
+    if (flock->empty())
+    {
+        return pVector(0,0);
+    }
 
+    pVector average = pVector(0,0);
     for (auto& boid : *flock)
     {
         average = average + this->offset_to(boid);
     }
+    average = average / flock->size();
 
-    if (flock->size() > 0)
-    {
-        average = average /  (flock->size());
-        average.setMagnitude(this->maxSpeed);
-        average = average - this->velocity;
-        average.limit(this->maxForce);
-    }
-
-    return average;
+    pVector steer = average / PERCEPTION_RADIUS;
+    return steer.scaled(this->maxForce * COHESION_STRENGTH);
 }
 
+// Move away from each close boid, harder the closer it is, fading to nothing at AVOID_RADIUS
 pVector boid::seperation(std::vector<boid> *flock)
 {
-    pVector average = pVector(0,0);
-    pVector diff = pVector(0,0);
+    pVector steer = pVector(0,0);
 
-    float distance = 0;
     for (auto& boid : *flock)
     {
-        distance = this->distance(boid);
-        diff = boid.offset_to(*this);
-        if (distance != 0)
+        pVector away = boid.offset_to(*this);
+        float distance = away.magnitude();
+        if (distance > 0 && distance < AVOID_RADIUS)
         {
-            diff = diff / (distance * distance);
-            average = average + diff;  
+            steer = steer + (away / distance).scaled(1 - distance / AVOID_RADIUS);
         }
     }
 
-    if (flock->size() > 0)
-    {
-        average = average / (flock->size());
-        average.setMagnitude(this->maxSpeed);
-        average = average - this->velocity;
-        average.limit(this->maxForce);
-    }
-
-   return average;
+    steer = steer.scaled(this->maxForce * SEPARATION_STRENGTH);
+    steer.limit(this->maxForce * SEPARATION_STRENGTH);
+    return steer;
 }
 
 void boid::DrawRotatedTriangle(SDL_Renderer* renderer, float x, float y, float rotation) 

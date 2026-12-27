@@ -34,4 +34,5 @@ Change these and rebuild:
 | `PERCEPTION_RADIUS` | `src/include/boids/boid_item.h` | How far a boid can see, in pixels |
 | `FOV_DEGREES` | `src/include/boids/boid_item.h` | How wide a boid can see (360 is all around) |
 | `AVOID_RADIUS` | `src/include/boids/boid_item.h` | How close is too close, in pixels |
+| `ALIGN_STRENGTH`, `COHESION_STRENGTH`, `SEPARATION_STRENGTH` | `src/include/boids/boid_item.h` | How strongly each rule steers |
 | `maxSpeed`, `maxForce` | `src/include/boids/boid_item.h` | Top speed and how sharply boids turn |
