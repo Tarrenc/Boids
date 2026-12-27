@@ -50,6 +50,29 @@ float boid::distance(const boid& other)
     return this->offset_to(other).magnitude();
 }
 
+// True if the other boid is close enough and inside the field of view
+bool boid::can_see(const boid& other, float radius)
+{
+    static const float cos_half_fov = cosf(FOV_DEGREES * PI / 360.0f);
+
+    pVector offset = this->offset_to(other);
+    float distance = offset.magnitude();
+    if (distance >= radius)
+    {
+        return false;
+    }
+
+    // A boid that isn't moving has no heading, so it sees all around
+    float speed = this->velocity.magnitude();
+    if (FOV_DEGREES >= 360.0f || speed == 0)
+    {
+        return true;
+    }
+
+    // dot = speed * distance * cos(angle between heading and the other boid)
+    return this->velocity.dot(offset) >= speed * distance * cos_half_fov;
+}
+
 
 std::vector<boid> boid::get_nearby_boids(std::vector<boid> *flock, float radius)
 {
@@ -57,9 +80,7 @@ std::vector<boid> boid::get_nearby_boids(std::vector<boid> *flock, float radius)
 
     for (auto& boid : *flock)
     {
-        
-        float distance = this->distance(boid);
-        if (&boid != this && distance < radius)
+        if (&boid != this && this->can_see(boid, radius))
         {
             nearby_boids.push_back(boid);
         }
@@ -166,7 +187,7 @@ void boid::DrawRotatedTriangle(SDL_Renderer* renderer, float x, float y, float r
     if (this->subject)
     {
         SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-        this->drawCircle(renderer, this->position.x, this->position.y, PERCEPTION_RADIUS);
+        this->draw_view(renderer, PERCEPTION_RADIUS);
     }
     SDL_RenderDrawLineF(renderer, vertices[0].x, vertices[0].y, vertices[1].x, vertices[1].y);
     SDL_RenderDrawLineF(renderer, vertices[1].x, vertices[1].y, vertices[2].x, vertices[2].y);
@@ -182,44 +203,32 @@ float boid::CalculateVectorAngle() {
     return angleDegrees;
 }
 
-void boid::drawCircle(SDL_Renderer* renderer, float centerX, float centerY, float radius)
+// Draw the area this boid can see: a slice of a circle, facing the way it is heading
+void boid::draw_view(SDL_Renderer* renderer, float radius)
 {
-    // Convert floating-point positions to integers
-    int x0 = static_cast<int>(centerX);
-    int y0 = static_cast<int>(centerY);
-    int r = static_cast<int>(radius);
+    const int segments = 48;
+    std::vector<SDL_FPoint> points;
 
-    int x = r - 1;
-    int y = 0;
-    int dx = 1;
-    int dy = 1;
-    int err = dx - (r << 1);
+    float fov = FOV_DEGREES * PI / 180.0f;
+    float start = atan2f(this->velocity.y, this->velocity.x) - fov / 2;
 
-    while (x >= y) 
+    // The straight sides start and end at the boid. A full circle has none.
+    bool full_circle = FOV_DEGREES >= 360.0f;
+    if (!full_circle)
     {
-        // Draw the circle's points in each octant
-        SDL_RenderDrawPoint(renderer, x0 + x, y0 + y);
-        SDL_RenderDrawPoint(renderer, x0 + y, y0 + x);
-        SDL_RenderDrawPoint(renderer, x0 - y, y0 + x);
-        SDL_RenderDrawPoint(renderer, x0 - x, y0 + y);
-        SDL_RenderDrawPoint(renderer, x0 - x, y0 - y);
-        SDL_RenderDrawPoint(renderer, x0 - y, y0 - x);
-        SDL_RenderDrawPoint(renderer, x0 + y, y0 - x);
-        SDL_RenderDrawPoint(renderer, x0 + x, y0 - y);
-
-        if (err <= 0) 
-        {
-            y++;
-            err += dy;
-            dy += 2;
-        }
-        if (err > 0) 
-        {
-            x--;
-            dx += 2;
-            err += dx - (r << 1);
-        }
+        points.push_back({this->position.x, this->position.y});
     }
+    for (int i = 0; i <= segments; ++i)
+    {
+        float angle = start + fov * i / segments;
+        points.push_back({this->position.x + radius * cosf(angle), this->position.y + radius * sinf(angle)});
+    }
+    if (!full_circle)
+    {
+        points.push_back({this->position.x, this->position.y});
+    }
+
+    SDL_RenderDrawLinesF(renderer, points.data(), points.size());
 }
 
 void boid::draw_line(SDL_Renderer* renderer, const boid& other) 

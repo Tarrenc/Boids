@@ -10,7 +10,7 @@ Each boid steers by three rules, based on the flockmates it can see:
 - **Cohesion:** move towards the middle of the group
 - **Separation:** avoid crowding
 
-The red boid shows what one boid can see: the circle is its view, and the lines go to its neighbours.
+The red boid shows what one boid can see: the outline is its 120° field of view, and the lines go to the neighbours it can see.
 
 ## Build and run (Windows)
 
@@ -32,4 +32,5 @@ Change these and rebuild:
 | `NUM_BOIDS` | `src/include/screen/screen.cpp` | Number of boids |
 | `STEPS_PER_SECOND` | `src/include/screen/screen.cpp` | Simulation speed |
 | `PERCEPTION_RADIUS` | `src/include/boids/boid_item.h` | How far a boid can see, in pixels |
+| `FOV_DEGREES` | `src/include/boids/boid_item.h` | How wide a boid can see (360 is all around) |
 | `maxSpeed`, `maxForce` | `src/include/boids/boid_item.h` | Top speed and how sharply boids turn |
